@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UrbanKicks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>UrbanKicks</h1></header>
+<main>
+<div class="search-wrap">
+<input id="shoeInput" type="text" placeholder="Escribí modelo o marca..." autocomplete="off">
+<button id="searchBtn">Buscar</button>
+</div>
+<div id="suggestions" class="suggestions"></div>
+<section id="results" class="results"></section>
+</main>
+<script>
+const stores = [{"name": "StockCenter", "url": "https://www.stockcenter.com.ar/zapatillas?q=", "logo": "https://upload.wikimedia.org/wikipedia/commons/5/5f/StockCenter_logo.png"}, {"name": "Dexter", "url": "https://www.dexter.com.ar/buscar?q=", "logo": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Dexter_logo.png"}, {"name": "Moov", "url": "https://www.moov.com.ar/calzado/zapatillas?q=", "logo": "https://upload.wikimedia.org/wikipedia/commons/8/88/Moov_logo.png"}, {"name": "Todo Deportes", "url": "https://www.tododeportes.com.ar/buscar?q=", "logo": "https://upload.wikimedia.org/wikipedia/commons/e/e5/TodoDeportes_logo.png"}];
+(function(){
+const popular=["Nike","Adidas","Puma","Fila","Air Force 1","Air Max 90","Ultraboost","NMD","RS-X","Cali","Suede Classic","Disruptor","Mindblower"];
+const input=document.getElementById('shoeInput');const suggestions=document.getElementById('suggestions');const results=document.getElementById('results');const btn=document.getElementById('searchBtn');
+function normalize(s){return(s||'').toString().trim();}
+function renderSuggestions(q){suggestions.innerHTML='';const ql=normalize(q).toLowerCase();if(!ql)return;const matches=popular.filter(p=>p.toLowerCase().includes(ql)).slice(0,8);matches.forEach(m=>{const div=document.createElement('div');div.className='suggestion-item';div.textContent=m;div.addEventListener('click',()=>{input.value=m;suggestions.innerHTML='';generateResults(m);updateUrl(m);});suggestions.appendChild(div);});}
+function generateResults(q){const term=normalize(q);if(!term){results.innerHTML='<p class="footer-note">Escribí una marca o modelo para buscar.</p>';return;}results.innerHTML='';stores.forEach(s=>{const div=document.createElement('div');div.className='result-item';const link=s.url+encodeURIComponent(term);div.innerHTML='<a href="'+link+'" target="_blank" rel="noopener noreferrer"><img src="'+s.logo+'" alt="'+s.name+'" class="logo">'+s.name+' - '+term+'</a>';results.appendChild(div);});const note=document.createElement('div');note.className='footer-note';note.textContent='Compartí el enlace copiado desde la barra de direcciones para que otros vean la misma búsqueda.';results.appendChild(note);}
+function updateUrl(term){const base=location.pathname.replace(/\\/g,'/').split('/').pop()||'index.html';const newUrl=base+'?model='+encodeURIComponent(term);try{history.replaceState(null,'',newUrl);}catch(e){}}
+btn.addEventListener('click',()=>{const q=input.value.trim();if(!q)return;generateResults(q);updateUrl(q);});
+input.addEventListener('input',()=>{renderSuggestions(input.value);});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=input.value.trim();if(!q)return;generateResults(q);updateUrl(q);}});
+window.addEventListener('DOMContentLoaded',()=>{const params=new URLSearchParams(window.location.search);const model=params.get('model')||'';if(model){input.value=model;generateResults(model);}else{results.innerHTML='<p class="footer-note">Escribí una marca o modelo para buscar. Ej: Nike o Air Force 1.</p>';}});
+})();
+</script>
+</body>
+</html>
